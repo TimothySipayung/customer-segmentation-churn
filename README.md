@@ -1,6 +1,6 @@
 # Customer Segmentation (RFMT) & Churn Prediction
 
-End-to-end retail customer analytics project combining **RFMT Customer Segmentation (K-Means)** and **Non-Contractual Churn Prediction** on the [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) dataset (`2009–2011`, **1.06M** raw line items → **36,969** valid orders across **5,878** unique customers).
+End-to-end retail customer analytics project combining **RFMT Customer Segmentation (K-Means)** and **Non-Contractual Churn Prediction** on the [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) dataset (2009–2011, **1.06M** raw line items → **36,969** valid orders across **5,878** unique customers).
 
 This project answers two core retention questions:
 1. **Who are our customers?** Segmenting **4,960** observation-cohort buyers into actionable cohorts using Recency, Frequency, Monetary, and Tenure (RFMT).
@@ -11,7 +11,7 @@ This project answers two core retention questions:
 ## Key Results (UCI Online Retail II)
 
 ### 1. Customer Segments & Out-of-Fold Churn Risk
-Applying `np.log1p` + `StandardScaler` before K-Means (`K=4`) prevents extreme B2B/wholesaler outliers from collapsing a cluster centroid and surfaces four distinct, well-calibrated customer cohorts:
+Applying np.log1p + StandardScaler before K-Means (K=4) prevents extreme B2B/wholesaler outliers from collapsing a cluster centroid and surfaces four distinct, well-calibrated customer cohorts:
 
 | Segment | Customers | Share | Avg Recency | Avg Freq | Avg Monetary | Avg Tenure | Revenue Share | Actual Churn | OOF Pred Churn | Revenue at Risk |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -27,7 +27,7 @@ Applying `np.log1p` + `StandardScaler` before K-Means (`K=4`) prevents extreme B
 ---
 
 ### 2. Churn Model Benchmark & Holdout Evaluation
-All preprocessing (`SimpleImputer` + `StandardScaler` for linear models) runs strictly inside `sklearn.pipeline.Pipeline` to guarantee zero leakage across 5-fold Stratified CV:
+All preprocessing (SimpleImputer + StandardScaler for linear models) runs strictly inside sklearn.pipeline.Pipeline to guarantee zero leakage across 5-fold Stratified CV:
 
 | Model | CV Accuracy | CV F1 | CV ROC-AUC | CV PR-AUC (AP) |
 | :--- | ---: | ---: | ---: | ---: |
@@ -37,9 +37,9 @@ All preprocessing (`SimpleImputer` + `StandardScaler` for linear models) runs st
 | Logistic Regression | 0.7193 | 0.7189 | 0.7966 | 0.7648 |
 | **HistGradientBoosting (Tuned)** | — | — | — | **0.7729** |
 
-**Holdout Test Set (Tuned HistGradientBoosting, `n = 992`):**
-- **Accuracy:** `0.7308` | **Precision:** `0.7298` | **Recall:** `0.7101` | **F1:** `0.7198`
-- **ROC-AUC:** `0.8166` | **PR-AUC (AP):** `0.7747` (+0.288 over naive baseline)
+**Holdout Test Set (Tuned HistGradientBoosting, n = 992):**
+- **Accuracy:** 0.7308 | **Precision:** 0.7298 | **Recall:** 0.7101| **F1:** 0.7198
+- **ROC-AUC:** 0.8166 | **PR-AUC (AP):** 0.7747 (+0.288 over naive baseline)
 
 ![Model Evaluation](reports/figures/03_model_evaluation.png)
 
@@ -47,7 +47,7 @@ All preprocessing (`SimpleImputer` + `StandardScaler` for linear models) runs st
 ![SHAP Summary](reports/figures/04_shap_summary.png)
 
 ### 4. Business Impact Simulation (Top 20% Revenue-at-Risk)
-Targeting the top **20%** customers ranked by `Monetary × OOF Churn Probability` (**992 customers**):
+Targeting the top **20%** customers ranked by Monetary × OOF Churn Probability (**992 customers**):
 - **Targeted Revenue at Risk:** `£1,321,406`
 - **Assumed Retention Lift:** `15%` → **Expected Saved Revenue:** `£198,211`
 - **Campaign Cost** (`£15` / customer): `£14,880`
@@ -59,11 +59,11 @@ Targeting the top **20%** customers ranked by `Monetary × OOF Churn Probability
 
 | Area | Design Choice | Why It Matters |
 | :--- | :--- | :--- |
-| **Temporal Framing** | Disjoint Observation (`2009-12-01` to `2011-06-08`) vs. 180-day Label Window (`2011-06-09` to `2011-12-05`) | Prevents temporal data leakage common in naive RFM churn labels. |
-| **Skewness-Aware Clustering** | `np.log1p` + `StandardScaler` prior to K-Means | Prevents extreme B2B/wholesaler outliers from collapsing a cluster centroid into <1% of customers. |
-| **Leak-Free ML Pipelines** | `SimpleImputer` (median) & `StandardScaler` inside `Pipeline` | Guarantees zero train/validation leakage across CV folds; omits unnecessary scaling for tree models. |
-| **Unbiased Risk Scoring** | 5-Fold **Out-of-Fold (`cross_val_predict`)** probabilities | Eliminates train-set overfitting bias; OOF churn rates match actual churn within ±0.6% per segment. |
-| **Window Sensitivity** | Evaluated 30 / 60 / 90 / 180-day label windows | Confirms 180 days yields the strongest PR-AUC lift over naive baseline (`+0.282`). |
+| **Temporal Framing** | Disjoint Observation (2009-12-01 to 2011-06-08) vs. 180-day Label Window (2011-06-09 to 2011-12-05) | Prevents temporal data leakage common in naive RFM churn labels. |
+| **Skewness-Aware Clustering** | np.log1p + StandardScaler prior to K-Means | Prevents extreme B2B/wholesaler outliers from collapsing a cluster centroid into <1% of customers. |
+| **Leak-Free ML Pipelines** | SimpleImputer (median) & StandardScaler inside Pipeline | Guarantees zero train/validation leakage across CV folds; omits unnecessary scaling for tree models. |
+| **Unbiased Risk Scoring** | 5-Fold **Out-of-Fold (cross_val_predict)** probabilities | Eliminates train-set overfitting bias; OOF churn rates match actual churn within ±0.6% per segment. |
+| **Window Sensitivity** | Evaluated 30 / 60 / 90 / 180-day label windows | Confirms 180 days yields the strongest PR-AUC lift over naive baseline (+0.282). |
 
 ---
 
